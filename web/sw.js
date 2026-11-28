@@ -26,7 +26,20 @@ var CACHE = "kit-snapshot-v1", WAIT_MS = 5000, KEEP_MS = 60000, LAST_PAGE = "/__
 var keptAt = {}
 
 self.addEventListener("install", function() { self.skipWaiting() })
-self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()) })
+self.addEventListener("activate", function(e) { e.waitUntil(Promise.all([self.clients.claim(), forgetImages()])) })
+
+// The pictures an older worker kept (it kept images too): gone, once, as this one takes over
+function forgetImages() {
+  return caches.open(CACHE).then(function(c) {
+    return c.keys().then(function(reqs) {
+      return Promise.all(reqs.map(function(r) {
+        return c.match(r).then(function(res) {
+          if (res && /^image\//i.test(res.headers.get("Content-Type") || "")) return c.delete(r)
+        })
+      }))
+    })
+  }).catch(function() {})
+}
 
 function keepable(req, url) {
   if (req.method !== "GET" || url.origin !== self.location.origin) return false
