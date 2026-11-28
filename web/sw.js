@@ -5,8 +5,10 @@
 //   is off, this machine sleeps), the kept answer comes back instead, and the page is told
 //   ({kit: "offline", saved}) so Kit.offline() shows "Offline · as of 08:12" until an
 //   answer comes from the network again ({kit: "online"}). Never kept: event streams, ranges
-//   (audio), /api/push* (under a mount too: /lumon/api/push), anything not 200, and an
-//   answer marked Cache-Control: no-store. The URL is the key, query and all: a cache-buster
+//   (audio), images (the snapshot is the page and its data: a picture browsed is the HTTP
+//   cache's), /api/push* (under a mount too: /lumon/api/push), anything not 200, and an
+//   answer marked Cache-Control: no-store. A URL is kept at most once a minute (KEEP_MS): a
+//   page that asks every 5 s doesn't write to the phone's storage every 5 s. The URL is the key, query and all: a cache-buster
 //   (?fresh=1) gets a snapshot of its own, so send it as a header instead. A page opened
 //   offline that was never kept (the home-screen icon's /, which redirects) gets the last
 //   page that was.
@@ -19,7 +21,9 @@
 // change it there, not in a copy.
 "use strict"
 
-var CACHE = "kit-snapshot-v1", WAIT_MS = 5000, LAST_PAGE = "/__kit/last-page"
+var CACHE = "kit-snapshot-v1", WAIT_MS = 5000, KEEP_MS = 60000, LAST_PAGE = "/__kit/last-page"
+// when each URL was last kept, while this worker lives (a new one keeps each again once)
+var keptAt = {}
 
 self.addEventListener("install", function() { self.skipWaiting() })
 self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()) })
@@ -27,7 +31,7 @@ self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()
 function keepable(req, url) {
   if (req.method !== "GET" || url.origin !== self.location.origin) return false
   if (req.headers.has("range") || /text\/event-stream/.test(req.headers.get("accept") || "")) return false
-  if (req.destination === "audio" || req.destination === "video") return false
+  if (req.destination === "audio" || req.destination === "video" || req.destination === "image") return false
   return !/(^|\/)api\/push(\/|$)/.test(url.pathname)
 }
 
@@ -63,7 +67,11 @@ self.addEventListener("fetch", function(e) {
   var net = fetch(req).then(function(res) {
     if (res.ok && res.type === "basic") {
       // no-store means kept nowhere: a health record (Здраве) is never in the snapshot
-      if (!/no-store/i.test(res.headers.get("Cache-Control") || "")) e.waitUntil(keep(req, res))
+      var now = Date.now()
+      if (!/no-store/i.test(res.headers.get("Cache-Control") || "") && !(now - (keptAt[req.url] || 0) < KEEP_MS)) {
+        keptAt[req.url] = now
+        e.waitUntil(keep(req, res))
+      }
       if (/\/api\//.test(url.pathname) || req.mode === "navigate") tell(e, { kit: "online" })
     }
     return res

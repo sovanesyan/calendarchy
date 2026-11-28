@@ -239,7 +239,10 @@ function pullToRefresh(onRefresh) {
     if (busy || e.touches.length !== 1 || doc.querySelector("dialog[open]") || !atTop(e.target)) return
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY
   }, { passive: true })
-  doc.addEventListener("touchmove", function(e) {
+  // touchmove can't be passive (a pull holds the page still under the ring), and a listener
+  // that can cancel makes every scroll wait on the main thread: so it's there only while the
+  // page is at its top, where a pull can begin
+  function move(e) {
     if (y0 == null) return
     if (e.touches.length !== 1) { reset(); show(0, true); return }
     var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0
@@ -253,7 +256,17 @@ function pullToRefresh(onRefresh) {
     if (e.cancelable) e.preventDefault()
     travel = pullTravel(dy)
     show(travel, false)
-  }, { passive: false })
+  }
+  var listening = false
+  function listen() {
+    var top = (w.scrollY || doc.documentElement.scrollTop) <= 0
+    if (top === listening) return
+    listening = top
+    if (top) doc.addEventListener("touchmove", move, { passive: false })
+    else doc.removeEventListener("touchmove", move)
+  }
+  w.addEventListener("scroll", listen, { passive: true })
+  listen()
   function end() {
     if (!owned) { reset(); return }
     var go = travel >= PULL_AT
@@ -580,9 +593,12 @@ function transition(update) {
 function keyboard() {
   var vv = root.visualViewport, de = root.document.documentElement
   if (!vv) return
+  var was = -1
   function fit() {
     var v = /** @type {VisualViewport} */ (vv) // checked above; a closure doesn't see it
     var kb = Math.max(0, Math.round(root.innerHeight - v.height - v.offsetTop))
+    if (kb === was) return // the same: every element under <html> isn't restyled for nothing
+    was = kb
     de.style.setProperty("--kb", kb + "px")
     de.classList.toggle("kit-kb", kb > 80)
   }
