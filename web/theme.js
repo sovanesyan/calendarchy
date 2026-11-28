@@ -51,7 +51,7 @@
 //                     actions; resolves to the label chosen, or null; dragged down it
 //                     closes. A page's own sheet gets the same from Kit.sheetDrag(box, close),
 //                     and Kit.sheetOpen(dlg) shows it rising from the bottom
-//   Kit.zoom(frame, {target, state, max})   pinch, double-tap and drag a picture in its
+//   Kit.zoom(frame, {target, state, max, buttons})   −/+, pinch, double-tap and drag a picture in its
 //                     frame (client side; an iPad's pinch natively, the page never zooms);
 //                     {apply, reset}. Kit.zoomAt, Kit.zoomFit (pure)
 //   Kit.split(box, {dir, fracs, min, onChange})   panes sharing a box, a handle between
@@ -929,7 +929,8 @@ function popover(anchor, content, opts) {
 // gesture events; ⌃wheel elsewhere), double-tap for 2.5× there and again for all of it, drag
 // to move it while zoomed. The page itself never zooms under it. opts.target ("img, video") is
 // looked for at each apply(), so the picture may be replaced; opts.state ({s, x, y}) keeps the
-// zoom across redraws; opts.max (5). Returns {apply, reset}
+// zoom across redraws; opts.max (5); opts.buttons: − and + in its top right corner (.kit-zoom-btns),
+// 1.5× about the middle of what's shown. Returns {apply, reset}
 function zoom(frame, opts) {
   opts = opts || {}
   var max = opts.max || 5, sel = opts.target || "img, video"
@@ -938,9 +939,11 @@ function zoom(frame, opts) {
   frame.classList.add("kit-zoom")
   var pts = {}, n = 0, pinch = null, pan = null, gest = null, tap = null, moved = false, doubled = 0
   function box(e) { var r = frame.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height } }
+  var btns = null
   function apply(animate) {
     var t = frame.querySelector(sel)
     frame.classList.toggle("kit-zoomed", z.s > 1)
+    if (btns) { btns.out.disabled = !(z.s > 1); btns.in.disabled = z.s >= max }
     if (!t) return
     t.style.transformOrigin = "0 0"
     t.style.transition = animate ? "transform .22s ease" : ""
@@ -1012,6 +1015,24 @@ function zoom(frame, opts) {
   frame.addEventListener("gesturestart", function(e) { e.preventDefault(); gest = n >= 2 ? null : { p: box(e), z: { s: z.s, x: z.x, y: z.y } } })
   frame.addEventListener("gesturechange", function(e) { e.preventDefault(); if (gest && n < 2) set(zoomAt(gest.z, gest.z.s * e.scale, gest.p.x, gest.p.y, gest.p.w, gest.p.h, max)) })
   frame.addEventListener("gestureend", function(e) { e.preventDefault(); gest = null })
+  if (opts.buttons) {
+    var old = frame.querySelector(":scope > .kit-zoom-btns")
+    if (old) old.remove()
+    var doc = frame.ownerDocument, wrap = doc.createElement("div")
+    wrap.className = "kit-zoom-btns"
+    function btn(text, label, by) {
+      var b = doc.createElement("button")
+      b.type = "button"; b.textContent = text; b.setAttribute("aria-label", label)
+      b.addEventListener("click", function() { var r = frame.getBoundingClientRect(); set(zoomAt(z, z.s * by, r.width / 2, r.height / 2, r.width, r.height, max), true) })
+      wrap.appendChild(b)
+      return b
+    }
+    btns = { out: btn("−", "Zoom out", 1 / 1.5), in: btn("+", "Zoom in", 1.5) }
+    // a tap on them is theirs: never a pan, a pinch or the frame's double tap
+    ;["pointerdown", "pointerup", "pointercancel", "touchstart", "touchmove", "touchend", "dblclick", "wheel"].forEach(function(t) { wrap.addEventListener(t, function(e) { e.stopPropagation() }) })
+    if (root.getComputedStyle && root.getComputedStyle(frame).position === "static") frame.style.position = "relative"
+    frame.appendChild(wrap)
+  }
   apply()
   return { apply: function() { apply() }, reset: function() { set({ s: 1, x: 0, y: 0 }, true) } }
 }

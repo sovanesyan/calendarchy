@@ -94,7 +94,7 @@ interface KitApi {
   home(): { href: string; label: string; places: KitPlaceLink[] } | null
   places(json: string | null): KitPlaceLink[]
   placeOf(places: KitPlaceLink[], path: string): string | null
-  zoom(frame: HTMLElement, opts?: { target?: string; state?: Partial<KitZoom>; max?: number }): { apply(): void; reset(): void }
+  zoom(frame: HTMLElement, opts?: { target?: string; state?: Partial<KitZoom>; max?: number; buttons?: boolean }): { apply(): void; reset(): void }
   zoomFit(v: KitZoom, w: number, h: number): KitZoom
   zoomAt(v: KitZoom, s: number, px: number, py: number, w: number, h: number, max?: number): KitZoom
   split(box: HTMLElement, opts?: { dir?: "row" | "col"; fracs?: number[] | null; min?: number; onChange?(fracs: number[]): void }): { fracs(): number[] }
