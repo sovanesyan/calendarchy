@@ -65,6 +65,11 @@
 //                     the bottom edge (.kit-places, <html class="kit-mounted">), and
 //                     offline() and push leave the worker and the subscription to that app.
 //                     Kit.places(json), Kit.placeOf(places, path): the pure parts
+//   Kit.placeKeys(nav)   keys 1–9 open the bar's places in order (nav's links), ahead of
+//                     the page's own keys; a mounted page's bar has them. Then the page's own
+//                     views (its header's tabs) take Shift+1–9. Kit.digit(e, shift) (pure): the
+//                     digit a key press is (1–9), plain or with Shift, else 0: never with
+//                     Ctrl/Alt/Super, while composing, or typed into a field
 // Every URL here is relative (api/theme, sw.js, api/push…), so a page works at its app's
 // own address and mounted under a path alike.
 // Plain script, no build: the page loads /theme.js before its own script (or has it inline:
@@ -531,8 +536,35 @@ function placesBar() {
   return nav
 }
 if (mounted && root.document && typeof root.document.querySelector === "function") {
-  if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", placesBar)
-  else placesBar()
+  var barKeys = function() { var nav = placesBar(); if (nav) placeKeys(nav) }
+  if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", barKeys)
+  else barKeys()
+}
+
+// The digit a key press is, 1–9 (the number row or the keypad, whatever the layout: by its
+// code), with Shift when `shift`, else without; 0 for anything else, and with Ctrl/Alt/Super
+// (the browser's), while composing or typed into a field (pure but for the target's kind)
+/** @param {{key?: string, code?: string, shiftKey?: boolean, ctrlKey?: boolean, altKey?: boolean, metaKey?: boolean, isComposing?: boolean, target?: any}} e */
+function digit(e, shift) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || !!e.shiftKey !== !!shift) return 0
+  var t = e.target
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""))) return 0
+  var m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || "") || (shift ? null : /^([1-9])$/.exec(e.key || ""))
+  return m ? Number(m[1]) : 0
+}
+
+// Keys 1–9 open nav's links in order: the bar on the bottom edge. Taken before the page's own
+// listeners (capture, on window), so a page's digits never also act; not while a dialog is open
+function placeKeys(nav) {
+  root.addEventListener("keydown", function(e) {
+    var n = digit(e, false), doc = root.document
+    if (!n || e.defaultPrevented || (doc && doc.querySelector("dialog[open]"))) return
+    var a = nav.querySelectorAll("a")[n - 1]
+    if (!a) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    a.click()
+  }, true)
 }
 
 // The number on the app's icon (0 or null clears it); quietly nothing where there's no badge
@@ -1233,6 +1265,6 @@ root.Kit = {
   offline: offline, fmtSaved: fmtSaved, autoUpdate: autoUpdate, updateNow: updateNow, sheetDrag: sheetDrag, sheetOpen: sheetOpen, pageChanged: pageChanged, push: push, pushButton: pushButton, badge: badge, tick: tick, share: share,
   transition: transition, keyboard: keyboard, swipe: swipe, swipeTravel: swipeTravel, SWIPE_AT: SWIPE_AT,
   fling: fling, flingTilt: flingTilt, FLING_AT: FLING_AT, sheet: sheet, popover: popover, popoverPlace: popoverPlace, choice: choice, autogrow: autogrow,
-  privacy: privacy, lock: lock, standalone: standalone, home: home, places: places, placeOf: placeOf, zoom: zoom, zoomFit: zoomFit, zoomAt: zoomAt, split: split, splitFit: splitFit, splitDrag: splitDrag
+  privacy: privacy, lock: lock, standalone: standalone, home: home, places: places, placeOf: placeOf, placeKeys: placeKeys, digit: digit, zoom: zoom, zoomFit: zoomFit, zoomAt: zoomAt, split: split, splitFit: splitFit, splitDrag: splitDrag
 }
 })(typeof window !== "undefined" ? window : this)
