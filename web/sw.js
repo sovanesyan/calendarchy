@@ -7,8 +7,11 @@
 //   answer comes from the network again ({kit: "online"}). Never kept: event streams, ranges
 //   (audio), images (the snapshot is the page and its data: a picture browsed is the HTTP
 //   cache's), /api/push* (under a mount too: /lumon/api/push), anything not 200, and an
-//   answer marked Cache-Control: no-store. A URL is kept at most once a minute (KEEP_MS): a
-//   page that asks every 5 s doesn't write to the phone's storage every 5 s. The URL is the key, query and all: a cache-buster
+//   answer marked Cache-Control: no-store. An /api/ URL is kept at most once a minute (KEEP_MS):
+//   a page that asks every 5 s doesn't write to the phone's storage every 5 s. The newest answer
+//   in between is kept when the minute is up, so the snapshot is never more than a minute
+//   behind (while the worker lives: a phone may stop it sooner). A page and its files are kept
+//   every time. The URL is the key, query and all: a cache-buster
 //   (?fresh=1) gets a snapshot of its own, so send it as a header instead. A page opened
 //   offline that was never kept (the home-screen icon's /, which redirects) gets the last
 //   page that was.
@@ -22,8 +25,9 @@
 "use strict"
 
 var CACHE = "kit-snapshot-v1", WAIT_MS = 5000, KEEP_MS = 60000, LAST_PAGE = "/__kit/last-page"
-// when each URL was last kept, while this worker lives (a new one keeps each again once)
-var keptAt = {}
+// when each /api/ URL was last kept, and the newest answer since, to keep when the minute is up
+// (while this worker lives: a new one keeps each again at once)
+var keptAt = {}, newest = {}
 
 self.addEventListener("install", function() { self.skipWaiting() })
 self.addEventListener("activate", function(e) { e.waitUntil(Promise.all([self.clients.claim(), forgetImages()])) })
@@ -74,17 +78,35 @@ function keep(req, res) {
   }).catch(function() {})
 }
 
+// Keep `res` now, or (an /api/ answer kept less than a minute ago) when the minute is up, unless
+// a newer one has come by then
+function keepSoon(req, res, api) {
+  if (!api) return keep(req, res)
+  var url = req.url, since = Date.now() - (keptAt[url] || 0)
+  if (since >= KEEP_MS) {
+    keptAt[url] = Date.now()
+    delete newest[url]
+    return keep(req, res)
+  }
+  var waiting = !!newest[url]
+  newest[url] = { req: req, res: res.clone() }
+  if (waiting) return Promise.resolve() // the one already waiting keeps this instead
+  return new Promise(function(done) { setTimeout(done, KEEP_MS - since) }).then(function() {
+    var n = newest[url]
+    delete newest[url]
+    if (!n) return
+    keptAt[url] = Date.now()
+    return keep(n.req, n.res)
+  })
+}
+
 self.addEventListener("fetch", function(e) {
   var req = e.request, url = new URL(req.url)
   if (!keepable(req, url)) return
   var net = fetch(req).then(function(res) {
     if (res.ok && res.type === "basic") {
       // no-store means kept nowhere: a health record (Здраве) is never in the snapshot
-      var now = Date.now()
-      if (!/no-store/i.test(res.headers.get("Cache-Control") || "") && !(now - (keptAt[req.url] || 0) < KEEP_MS)) {
-        keptAt[req.url] = now
-        e.waitUntil(keep(req, res))
-      }
+      if (!/no-store/i.test(res.headers.get("Cache-Control") || "")) e.waitUntil(keepSoon(req, res, /\/api\//.test(url.pathname)))
       if (/\/api\//.test(url.pathname) || req.mode === "navigate") tell(e, { kit: "online" })
     }
     return res
