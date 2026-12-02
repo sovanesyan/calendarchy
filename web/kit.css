@@ -13,7 +13,7 @@
     --surface:rgba(0,0,0,.03);--line:rgba(0,0,0,.09);--chip:rgba(0,0,0,.05);--sel:rgba(50,100,235,.10);--on-accent:#fff;
     --mono:"JetBrainsMono Nerd Font","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
     --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    --safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+    --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--fg)}
@@ -22,7 +22,7 @@
   button,input,select{font:inherit;color:inherit}
 
   /* the top bar: the brand, the tally (what's wrong, in a line), the stamp */
-  header{display:flex;align-items:center;gap:.7rem;padding:.55rem 1rem;background:var(--bg);border-bottom:1px solid var(--line)}
+  header{display:flex;align-items:center;gap:.7rem;padding:calc(.55rem + var(--safe-t)) 1rem .55rem;background:var(--bg);border-bottom:1px solid var(--line)}
   header .brand{font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:.45rem}
   header .brand svg{width:18px;height:18px}
   header .tally{color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
@@ -80,6 +80,15 @@
      (--kit-tabbar 0), and it stays while the keyboard's up. The column sits under a header
      (z-index 9), so a header's own stacking puts its actions over it */
   body{--kit-rail:0px}
+  /* Under a black-translucent status bar (Дом's home-screen app) the page runs under the
+     status bar, which iOS draws white: on a light page, the ink behind it (the top's safe
+     area: 0 everywhere else), and on iPhone Duo, when the side strip is the page's
+     (.kit-strip, theme.js's railFoot), the strip in the ink with the places light on it */
+  :root:not([data-scheme=dark])::before{content:"";position:fixed;z-index:20;top:0;left:0;right:0;height:var(--safe-t);background:var(--fg);pointer-events:none}
+  :root.kit-strip:not([data-scheme=dark]) .tabs.kit-tabbar.kit-rail{background:var(--fg);border-left:0}
+  :root.kit-strip:not([data-scheme=dark]) .tabs.kit-tabbar.kit-rail>a{color:color-mix(in srgb,var(--bg) 72%,transparent)}
+  :root.kit-strip:not([data-scheme=dark]) .tabs.kit-tabbar.kit-rail>.on{background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg)}
+  :root.kit-strip:not([data-scheme=dark]) .kit-rail-tools .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 28%,transparent)}
   .kit-rail>a>svg{display:none}
   @media (pointer:coarse) and (min-device-width:450px) and (max-device-width:599px),
     (pointer:coarse) and (orientation:landscape) and (min-device-width:600px) and (max-device-width:740px) and (max-device-height:1000px),

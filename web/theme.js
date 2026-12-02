@@ -556,12 +556,15 @@ if (mounted && root.document && typeof root.document.querySelector === "function
 
 // The side rail's places, from its first link's top to the bottom edge, as --kit-rail-foot on
 // <html>: a header's .kit-rail-tools stands just above them (kit.css). 0 when the bar is on
-// the bottom edge. Kept as the window turns and the bar changes
+// the bottom edge. <html> is .kit-strip while the rail is the system's side strip. Kept as
+// the window turns and the bar changes
 function railFoot(nav) {
   var set = function() {
     var a = nav.firstElementChild, side = getComputedStyle(nav).flexDirection === "column"
     var v = a && side ? Math.max(0, Math.round(root.innerHeight - a.getBoundingClientRect().top)) : 0
     root.document.documentElement.style.setProperty("--kit-rail-foot", v + "px")
+    // wider than its own 64px: the system's strip is the page's (its right safe area)
+    root.document.documentElement.classList.toggle("kit-strip", side && nav.offsetWidth > 66)
   }
   set()
   root.addEventListener("resize", set)
