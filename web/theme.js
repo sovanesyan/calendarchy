@@ -531,7 +531,7 @@ function placeOf(list, path) {
 }
 
 // The home app's places along the bottom (.tabs.kit-tabbar.kit-places), the one this page is
-// in lit; on iPhone Duo, the column down the right edge (.kit-rail), each with its icon. A place's link may be one the home app chose for this device (localStorage
+// in lit; on iPhone Duo, each with its icon (.kit-rail). A place's link may be one the home app chose for this device (localStorage
 // "kit-place:<key>", under the same path: Дом's Глас link carries ?device=). <html> gets
 // .kit-mounted at once, so a page's own bottom bar can give way before it's drawn
 var mounted = home()
@@ -552,25 +552,6 @@ if (mounted && root.document && typeof root.document.querySelector === "function
   var barKeys = function() { var nav = placesBar(); if (nav) placeKeys(nav) }
   if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", barKeys)
   else barKeys()
-}
-
-// The side rail's places, from its first link's top to the bottom edge, as --kit-rail-foot on
-// <html>: a header's .kit-rail-tools stands just above them (kit.css). 0 when the bar is on
-// the bottom edge. Kept as the window turns and the bar changes
-function railFoot(nav) {
-  var set = function() {
-    var a = nav.firstElementChild, side = getComputedStyle(nav).flexDirection === "column"
-    var v = a && side ? Math.max(0, Math.round(root.innerHeight - a.getBoundingClientRect().top)) : 0
-    root.document.documentElement.style.setProperty("--kit-rail-foot", v + "px")
-  }
-  set()
-  root.addEventListener("resize", set)
-  if (root.ResizeObserver) new root.ResizeObserver(set).observe(nav)
-}
-if (root.document && typeof root.document.querySelector === "function") {
-  var railNow = function() { var nav = root.document.querySelector(".kit-rail"); if (nav) railFoot(nav) }
-  if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", railNow)
-  else railNow()
 }
 
 // The digit a key press is, 1–9 (the number row or the keypad, whatever the layout: by its
