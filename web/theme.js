@@ -498,13 +498,26 @@ function home() {
   return { href: m.getAttribute("content") || "/", label: m.getAttribute("data-label") || "Дом", places: places(m.getAttribute("data-places")) }
 }
 
-// The places in data-places (pure): [key, label, href, [other paths that are this place]]
+// The places in data-places (pure): [key, label, href, [other paths that are this place],
+// [its icon: SVG path data, a 24 × 24 box, stroked]]
 function places(json) {
   var v
   try { v = JSON.parse(json || "[]") } catch (e) { return [] }
   if (!Array.isArray(v)) return []
   return v.filter(function(p) { return Array.isArray(p) && typeof p[0] === "string" && typeof p[1] === "string" && typeof p[2] === "string" })
-    .map(function(p) { return { key: p[0], label: p[1], href: p[2], also: Array.isArray(p[3]) ? p[3].filter(function(x) { return typeof x === "string" }) : [] } })
+    .map(function(p) { return { key: p[0], label: p[1], href: p[2], also: strs(p[3]), icon: strs(p[4]) } })
+}
+function strs(v) { return Array.isArray(v) ? v.filter(function(x) { return typeof x === "string" }) : [] }
+
+// A place's icon, for the side rail (.kit-rail): an <svg> of its paths, or nothing
+function railIcon(paths) {
+  var doc = root.document, ns = "http://www.w3.org/2000/svg"
+  if (!paths || !paths.length || !doc.createElementNS) return null
+  var s = doc.createElementNS(ns, "svg")
+  s.setAttribute("viewBox", "0 0 24 24")
+  s.setAttribute("aria-hidden", "true")
+  paths.forEach(function(d) { var p = doc.createElementNS(ns, "path"); p.setAttribute("d", d); s.appendChild(p) })
+  return s
 }
 
 // The place a path is in (pure): the one whose href's path, or one of its other paths, the
@@ -518,7 +531,7 @@ function placeOf(list, path) {
 }
 
 // The home app's places along the bottom (.tabs.kit-tabbar.kit-places), the one this page is
-// in lit. A place's link may be one the home app chose for this device (localStorage
+// in lit; on a screen on its side, the rail down the left edge (.kit-rail), each with its icon. A place's link may be one the home app chose for this device (localStorage
 // "kit-place:<key>", under the same path: Дом's Глас link carries ?device=). <html> gets
 // .kit-mounted at once, so a page's own bottom bar can give way before it's drawn
 var mounted = home()
@@ -527,10 +540,10 @@ function placesBar() {
   var at = home(), doc = root.document
   if (!at || !at.places.length || !doc || !doc.body || doc.querySelector(".kit-places")) return null
   var here = placeOf(at.places, root.location.pathname)
-  var nav = h("nav", { "class": "tabs kit-tabbar kit-places", "aria-label": at.label }, at.places.map(function(p) {
+  var nav = h("nav", { "class": "tabs kit-tabbar kit-places kit-rail", "aria-label": at.label }, at.places.map(function(p) {
     var to = p.href, base = p.href.split(/[?#]/)[0]
     try { var o = root.localStorage.getItem("kit-place:" + p.key); if (o && o.indexOf(base) === 0) to = o } catch (e) {}
-    return h("a", { href: to, "data-place": p.key, "class": p.key === here ? "on" : null, "aria-current": p.key === here ? "page" : null }, p.label)
+    return h("a", { href: to, "data-place": p.key, "class": p.key === here ? "on" : null, "aria-current": p.key === here ? "page" : null }, [railIcon(p.icon), h("span", null, p.label)])
   }))
   doc.body.appendChild(nav)
   return nav

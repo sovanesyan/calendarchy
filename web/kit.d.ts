@@ -107,8 +107,8 @@ interface KitApi {
 /** A picture's zoom in its frame (Kit.zoom): the scale, and where its top left is */
 interface KitZoom { s: number; x: number; y: number }
 
-/** One of the home app's places (Kit.home()): its key, its label, its link, and the other paths that are it */
-interface KitPlaceLink { key: string; label: string; href: string; also: string[] }
+/** One of the home app's places (Kit.home()): its key, its label, its link, the other paths that are it, and its icon (SVG path data, 24 × 24) */
+interface KitPlaceLink { key: string; label: string; href: string; also: string[]; icon: string[] }
 
 interface Window { Kit: KitApi }
 /** iOS Safari: whether the page runs as the home-screen app */
