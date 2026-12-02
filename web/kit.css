@@ -65,11 +65,12 @@
   .tabs.kit-tabbar>a,.tabs.kit-tabbar>button{flex:1;height:44px;padding:0 .4rem;display:flex;align-items:center;justify-content:center;font-size:13.5px;border-radius:10px}
   .kit-kb .tabs.kit-tabbar{display:none}
   /* .kit-rail: a .kit-tabbar that on iPhone Duo stands in the system's strip down the trailing
-     (right) edge, under its Dynamic Island and status bar, as Apple's HIG has it ("Designing
-     for iPhone Duo", Vertical controls): shut, in either orientation, and open on its side;
-     open upright keeps the bar on the bottom edge. The strip is the page's right safe area
-     (viewport-fit=cover), so the column is that wide (64px at least, where there's none) and
-     its places stand at its foot, each link's icon (its <svg>, shown only there) over its
+     (right) edge, as Apple's HIG has it ("Designing for iPhone Duo", Vertical controls):
+     shut, in either orientation, and open on its side; open upright keeps the bar on the
+     bottom edge. A web page can't draw in the system's strip (its Dynamic Island and status
+     bar), so the column stands just inside it, as narrow as the names allow (58px) and with
+     no line between, the page's colour as the strip is: one column with it. Where the strip
+     is the page's right safe area, the column is that wide. Its places stand at its foot, each link's icon (its <svg>, shown only there) over its
      name; a header's actions marked .kit-rail-tools stand just above them (--kit-rail-foot,
      theme.js's railFoot), icons only (a .lbl inside gives way: the button keeps its title).
      Under 600 tall (the Duo shut, on its side) there's room only for the places, icons only,
@@ -84,11 +85,11 @@
   @media (pointer:coarse) and (min-device-width:450px) and (max-device-width:599px),
     (pointer:coarse) and (orientation:landscape) and (min-device-width:600px) and (max-device-width:740px) and (max-device-height:1000px),
     (pointer:coarse) and (orientation:landscape) and (min-device-height:600px) and (max-device-height:740px) and (max-device-width:1000px){
-    body:has(>.kit-rail){--kit-tabbar:0px;--kit-rail:max(64px, var(--safe-r));padding-right:var(--kit-rail)}
+    body:has(>.kit-rail){--kit-tabbar:0px;--kit-rail:max(58px, var(--safe-r));padding-right:var(--kit-rail)}
     .tabs.kit-tabbar.kit-rail{z-index:9;top:0;left:auto;width:var(--kit-rail);box-sizing:border-box;flex-direction:column;justify-content:flex-end;align-items:center;gap:.25rem;
-      padding:0 4px calc(.5rem + var(--safe-b));border-top:0;border-left:1px solid var(--line)}
+      padding:0 2px calc(.5rem + var(--safe-b));border-top:0}
     .kit-kb .tabs.kit-tabbar.kit-rail{display:flex}
-    .tabs.kit-tabbar.kit-rail>a,.tabs.kit-tabbar.kit-rail>button{flex:none;width:100%;max-width:72px;height:auto;min-height:50px;padding:.3rem .1rem;flex-direction:column;gap:3px;font-size:11px;border-radius:12px}
+    .tabs.kit-tabbar.kit-rail>a,.tabs.kit-tabbar.kit-rail>button{flex:none;width:100%;max-width:56px;height:auto;min-height:50px;padding:.3rem .1rem;flex-direction:column;gap:3px;font-size:11px;border-radius:12px}
     .kit-rail>a>svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     @media (max-height:599px){
       .tabs.kit-tabbar.kit-rail>a,.tabs.kit-tabbar.kit-rail>button{min-height:40px}
@@ -96,7 +97,7 @@
     }
     @media (min-height:600px){
       body:has(>.kit-rail) .kit-rail-tools{position:fixed;top:auto;right:0;bottom:calc(var(--kit-rail-foot, 0px) + .5rem);width:var(--kit-rail);box-sizing:border-box;margin:0;
-        flex-direction:column;align-items:center;gap:.25rem;padding:0 4px}
+        flex-direction:column;align-items:center;gap:.25rem;padding:0 2px}
       body:has(>.kit-rail) .kit-rail-tools .lbl{display:none}
     }
   }
