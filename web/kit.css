@@ -64,20 +64,41 @@
     background:var(--bg);border-top:1px solid var(--line)}
   .tabs.kit-tabbar>a,.tabs.kit-tabbar>button{flex:1;height:44px;padding:0 .4rem;display:flex;align-items:center;justify-content:center;font-size:13.5px;border-radius:10px}
   .kit-kb .tabs.kit-tabbar{display:none}
-  /* .kit-rail: a .kit-tabbar that, on a screen on its side 800 wide or more (an iPad, a
-     desktop window), stands down the left edge instead, each link's icon (its <svg>, shown
-     only there) over its name, the links in the middle, in thumb reach: an iPad app's
-     sidebar. The page moves over for it (--kit-rail, 0 otherwise), and nothing clears a
-     bottom bar (--kit-tabbar 0); it stays while the keyboard's up */
+  /* .kit-rail: a .kit-tabbar that on iPhone Duo stands in the system's strip down the trailing
+     (right) edge, under its Dynamic Island and status bar, as Apple's HIG has it ("Designing
+     for iPhone Duo", Vertical controls): shut, in either orientation, and open on its side;
+     open upright keeps the bar on the bottom edge. The strip is the page's right safe area
+     (viewport-fit=cover), so the column is that wide (64px at least, where there's none) and
+     its places stand at its foot, each link's icon (its <svg>, shown only there) over its
+     name; a header's actions marked .kit-rail-tools stand just above them (--kit-rail-foot,
+     theme.js's railFoot), icons only (a .lbl inside gives way: the button keeps its title).
+     Under 600 tall (the Duo shut, on its side) there's room only for the places, icons only,
+     and the actions stay in the header. Told by the screen, not the window (the Duo's
+     screens are about 466 × 678 and 671 × 954, between any iPhone's and iPad's;
+     device-width stays the upright width as it turns, or swaps: both are matched). The page
+     keeps out of the column (--kit-rail, 0 otherwise), nothing clears a bottom bar
+     (--kit-tabbar 0), and it stays while the keyboard's up. The column sits under a header
+     (z-index 9), so a header's own stacking puts its actions over it */
   body{--kit-rail:0px}
   .kit-rail>a>svg{display:none}
-  @media (min-width:800px) and (orientation:landscape){
-    body:has(>.kit-rail){--kit-tabbar:0px;--kit-rail:calc(78px + var(--safe-l));padding-left:var(--kit-rail)}
-    .tabs.kit-tabbar.kit-rail{top:0;right:auto;width:var(--kit-rail);box-sizing:border-box;flex-direction:column;justify-content:center;gap:.35rem;
-      padding:.6rem 7px .6rem calc(7px + var(--safe-l));border-top:0;border-right:1px solid var(--line)}
+  @media (pointer:coarse) and (min-device-width:450px) and (max-device-width:599px),
+    (pointer:coarse) and (orientation:landscape) and (min-device-width:600px) and (max-device-width:740px) and (max-device-height:1000px),
+    (pointer:coarse) and (orientation:landscape) and (min-device-height:600px) and (max-device-height:740px) and (max-device-width:1000px){
+    body:has(>.kit-rail){--kit-tabbar:0px;--kit-rail:max(64px, var(--safe-r));padding-right:var(--kit-rail)}
+    .tabs.kit-tabbar.kit-rail{z-index:9;top:0;left:auto;width:var(--kit-rail);box-sizing:border-box;flex-direction:column;justify-content:flex-end;align-items:center;gap:.25rem;
+      padding:0 4px calc(.5rem + var(--safe-b));border-top:0;border-left:1px solid var(--line)}
     .kit-kb .tabs.kit-tabbar.kit-rail{display:flex}
-    .tabs.kit-tabbar.kit-rail>a,.tabs.kit-tabbar.kit-rail>button{flex:none;height:auto;min-height:58px;padding:.45rem .2rem;flex-direction:column;gap:5px;font-size:11.5px;border-radius:12px}
+    .tabs.kit-tabbar.kit-rail>a,.tabs.kit-tabbar.kit-rail>button{flex:none;width:100%;max-width:72px;height:auto;min-height:50px;padding:.3rem .1rem;flex-direction:column;gap:3px;font-size:11px;border-radius:12px}
     .kit-rail>a>svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    @media (max-height:599px){
+      .tabs.kit-tabbar.kit-rail>a,.tabs.kit-tabbar.kit-rail>button{min-height:40px}
+      .kit-rail>a>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    }
+    @media (min-height:600px){
+      body:has(>.kit-rail) .kit-rail-tools{position:fixed;top:auto;right:0;bottom:calc(var(--kit-rail-foot, 0px) + .5rem);width:var(--kit-rail);box-sizing:border-box;margin:0;
+        flex-direction:column;align-items:center;gap:.25rem;padding:0 4px}
+      body:has(>.kit-rail) .kit-rail-tools .lbl{display:none}
+    }
   }
 
   /* .kit-places (Kit.home()): the home app's places, its bar on every page it mounts. A
