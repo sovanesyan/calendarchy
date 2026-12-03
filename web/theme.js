@@ -554,6 +554,22 @@ if (mounted && root.document && typeof root.document.querySelector === "function
   else barKeys()
 }
 
+// <html class="kit-strip"> while the right safe area is 48px or wider: on iPhone Duo, since an
+// iOS beta, the system's strip down the right edge is the page's, and .kit-rail stands in it
+// (kit.css). Measured, as CSS can't compare env(); again as the screen turns
+function stripWatch() {
+  var doc = root.document
+  if (!doc || !doc.documentElement || !root.getComputedStyle || typeof doc.createElement !== "function") return
+  var probe = doc.createElement("div")
+  probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right,0px)"
+  doc.documentElement.appendChild(probe)
+  function check() { doc.documentElement.classList.toggle("kit-strip", (parseFloat(root.getComputedStyle(probe).paddingRight) || 0) >= 48) }
+  check()
+  root.addEventListener("resize", check)
+  root.addEventListener("orientationchange", function() { setTimeout(check, 300) })
+}
+stripWatch()
+
 // The digit a key press is, 1–9 (the number row or the keypad, whatever the layout: by its
 // code), with Shift when `shift`, else without; 0 for anything else, and with Ctrl/Alt/Super
 // (the browser's), while composing or typed into a field (pure but for the target's kind)

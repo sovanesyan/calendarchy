@@ -69,9 +69,9 @@
   .kit-kb .tabs.kit-tabbar{display:none}
   /* .kit-rail: a .kit-tabbar whose links carry an icon (an <svg> before the name), shown on
      iPhone Duo: there the bar stays on the bottom edge, as Safari keeps its own on the shut
-     display, each place's icon over its name as iOS's tab bars have it, no taller. (Apple's HIG puts an app's bars in
-     the system's strip down the right edge, but only the system's own bars go there: a web
-     page can't draw in it, so a column of our own beside it was two columns, not one.) Told
+     display, each place's icon over its name as iOS's tab bars have it, no taller; where the
+     page may draw in the system's strip down the right edge (.kit-strip, below), a column in
+     it. (Before that, a column of our own beside the strip was two columns, not one.) Told
      by the screen, not the window: the Duo's screens are about 466 × 678 and 671 × 954,
      between any iPhone's and iPad's; device-width stays the upright width as it turns, or
      swaps: both are matched */
@@ -81,6 +81,21 @@
     (pointer:coarse) and (min-device-height:600px) and (max-device-height:740px) and (max-device-width:1000px){
     .tabs.kit-tabbar.kit-rail>a{flex-direction:column;gap:2px;font-size:11px;line-height:1.1}
     .kit-rail>a>svg{display:block;flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    /* .kit-strip (theme.js: the right safe area 48px or wider): since an iOS beta (2026-12-03)
+       the system's strip is the page's right safe area and the page may draw in it, so the bar
+       is a column there, under the strip's own items (the clock, Wi-Fi, a Live Activity's pill
+       above them: --kit-strip-top clears them all), as Apple's HIG has it (Vertical controls).
+       Under 600 tall, icons only, at the strip's foot */
+    .kit-strip body:has(>.kit-rail){--kit-tabbar:var(--safe-b)}
+    .kit-strip .tabs.kit-tabbar.kit-rail{top:var(--kit-strip-top,250px);bottom:auto;left:auto;right:0;width:var(--safe-r);flex-direction:column;align-items:center;gap:.25rem;
+      padding:0 2px;border-top:0;background:transparent}
+    .kit-kb.kit-strip .tabs.kit-tabbar.kit-rail{display:flex}
+    .kit-strip .tabs.kit-tabbar.kit-rail>a,.kit-strip .tabs.kit-tabbar.kit-rail>button{flex:none;width:100%;max-width:76px;height:auto;min-height:52px;padding:.3rem 0;border-radius:12px}
+    @media (max-height:599px){
+      .kit-strip .tabs.kit-tabbar.kit-rail{top:auto;bottom:calc(.5rem + var(--safe-b))}
+      .kit-strip .tabs.kit-tabbar.kit-rail>a,.kit-strip .tabs.kit-tabbar.kit-rail>button{min-height:42px}
+      .kit-strip .tabs.kit-tabbar.kit-rail>a>span{display:none}
+    }
   }
 
   /* .kit-places (Kit.home()): the home app's places, its bar on every page it mounts. A
