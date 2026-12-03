@@ -83,16 +83,15 @@
     .kit-rail>a>svg{display:block;flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     /* .kit-strip (theme.js: the right safe area 48px or wider): since an iOS beta (2026-12-03)
        the system's strip is the page's right safe area and the page may draw in it, so the bar
-       is a column there, under the strip's own items (the clock, Wi-Fi, a Live Activity's pill
-       above them: --kit-strip-top clears them all), as Apple's HIG has it (Vertical controls).
-       Under 600 tall, icons only, at the strip's foot */
+       is a column there, at its foot in thumb reach, well below the strip's own items (the
+       clock, Wi-Fi, a Live Activity's pill), as Apple's HIG has it (Vertical controls). Under
+       600 tall, icons only */
     .kit-strip body:has(>.kit-rail){--kit-tabbar:var(--safe-b)}
-    .kit-strip .tabs.kit-tabbar.kit-rail{top:var(--kit-strip-top,250px);bottom:auto;left:auto;right:0;width:var(--safe-r);flex-direction:column;align-items:center;gap:.25rem;
+    .kit-strip .tabs.kit-tabbar.kit-rail{top:auto;bottom:calc(.5rem + var(--safe-b));left:auto;right:0;width:var(--safe-r);flex-direction:column;align-items:center;gap:.25rem;
       padding:0 2px;border-top:0;background:transparent}
     .kit-kb.kit-strip .tabs.kit-tabbar.kit-rail{display:flex}
     .kit-strip .tabs.kit-tabbar.kit-rail>a,.kit-strip .tabs.kit-tabbar.kit-rail>button{flex:none;width:100%;max-width:76px;height:auto;min-height:52px;padding:.3rem 0;border-radius:12px}
     @media (max-height:599px){
-      .kit-strip .tabs.kit-tabbar.kit-rail{top:auto;bottom:calc(.5rem + var(--safe-b))}
       .kit-strip .tabs.kit-tabbar.kit-rail>a,.kit-strip .tabs.kit-tabbar.kit-rail>button{min-height:42px}
       .kit-strip .tabs.kit-tabbar.kit-rail>a>span{display:none}
     }
