@@ -141,6 +141,9 @@ release build. Only the `--allow` Tailscale login (and this machine) gets an ans
   right safe area: the kit's `body` padding keeps the page out of the sides' safe areas, so
   nothing in the page adds `--safe-l`/`--safe-r` again (it did, and left a second strip's width
   empty beside it), and `fit` counts columns from `pageWidth()`, the window less that padding
+  With the strip, the header's actions (↻, Today, the iPad's ‹ ›) are a column at its foot, in
+  thumb reach (the kit's `.kit-strip-tools`, `#tools`); anywhere else they're the header's as
+  before (checked by pixel-diffing an iPhone, an iPad and a desktop window)
 - Event details go through the kit's `Kit.popover(anchor, …)`: a card beside the event with an
   arrow on the iPad, the bottom sheet on the phone. The open one is `S.open` and its block is
   outlined (iPad only)

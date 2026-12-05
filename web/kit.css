@@ -76,6 +76,12 @@
      between any iPhone's and iPad's; device-width stays the upright width as it turns, or
      swaps: both are matched */
   .kit-rail>a>svg{display:none}
+  /* .kit-strip-tools: a page's own actions (its header's buttons), laid out as if the wrapper
+     weren't there, so they stay in the header, except on iPhone Duo with the strip (below),
+     where they're a column at its foot in thumb reach, as Apple's
+     HIG has it (Vertical controls). For a page with no places: under Дом (.kit-mounted) the
+     places have the strip's foot and the actions stay in the header */
+  .kit-strip-tools{display:contents}
   @media (pointer:coarse) and (min-device-width:450px) and (max-device-width:599px),
     (pointer:coarse) and (min-device-width:600px) and (max-device-width:740px) and (max-device-height:1000px),
     (pointer:coarse) and (min-device-height:600px) and (max-device-height:740px) and (max-device-width:1000px){
@@ -91,6 +97,10 @@
       padding:0 2px;border-top:0;background:transparent}
     .kit-kb.kit-strip .tabs.kit-tabbar.kit-rail{display:flex}
     .kit-strip .tabs.kit-tabbar.kit-rail>a,.kit-strip .tabs.kit-tabbar.kit-rail>button{flex:none;width:100%;max-width:76px;height:auto;min-height:52px;padding:.3rem 0;border-radius:12px}
+    .kit-strip:not(.kit-mounted) .kit-strip-tools{position:fixed;z-index:30;top:auto;bottom:calc(.75rem + var(--safe-b));right:0;width:var(--safe-r);
+      display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:0 4px}
+    .kit-strip:not(.kit-mounted) .kit-strip-tools>*{flex:none;max-width:100%;margin:0}
+    .kit-strip:not(.kit-mounted) .kit-strip-tools>[hidden]{display:none}
     @media (max-height:599px){
       .kit-strip .tabs.kit-tabbar.kit-rail>a,.kit-strip .tabs.kit-tabbar.kit-rail>button{min-height:42px}
       .kit-strip .tabs.kit-tabbar.kit-rail>a>span{display:none}
