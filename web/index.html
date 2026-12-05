@@ -201,10 +201,10 @@
   /* iPhone Duo with the strip (the kit's .kit-strip-tools): the header's actions a column at the
      strip's foot, refetch at the top and the day's ‹ › at the bottom, nearest the thumb; Today
      just "T", round like the others (its title still says Today) */
-  .kit-strip .kit-strip-tools #refresh{order:-1}
-  .kit-strip .kit-strip-tools .pill{width:44px;height:44px;padding:0;font-size:0}
-  .kit-strip .kit-strip-tools .pill::after{content:"T";font-size:15px}
-  .kit-strip .kit-strip-tools .refresh{width:44px;height:44px}
+  .kit-strip:not(.kit-mounted) .kit-strip-tools #refresh{order:-1}
+  .kit-strip:not(.kit-mounted) .kit-strip-tools .pill{width:44px;height:44px;padding:0;font-size:0}
+  .kit-strip:not(.kit-mounted) .kit-strip-tools .pill::after{content:"T";font-size:15px}
+  .kit-strip:not(.kit-mounted) .kit-strip-tools .refresh{width:44px;height:44px}
   /* ---- the iPad (html.wide, app.js): the days as --n columns, the hours in a 56 px gutter.
      None of it shows on the phone */
   .nowchip,.dayarrow,.heads,.gutter{display:none}
