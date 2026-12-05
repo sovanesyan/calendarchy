@@ -185,7 +185,9 @@ var WIDE = window.matchMedia("(min-width:560px) and (min-height:500px)")
 var GUTTER = 56, COLUMN = 220
 var N = 1
 function wide() { return N > 1 }
-function fit() { return WIDE.matches ? Math.max(2, Math.min(7, Math.floor((window.innerWidth - GUTTER) / COLUMN))) : 1 }
+// the width the page has: the window's, less the sides' safe areas (iPhone Duo's strip, the kit's body padding)
+function pageWidth() { var cs = getComputedStyle(document.body); return window.innerWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) }
+function fit() { return WIDE.matches ? Math.max(2, Math.min(7, Math.floor((pageWidth() - GUTTER) / COLUMN))) : 1 }
 function paneWidth() { return $("days").clientWidth / N }
 /** @type {string[]} */
 var panes = []          // the dates drawn in the panes, MID the selected one

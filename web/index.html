@@ -41,11 +41,13 @@
      line, a "next" tag, faded past, dashed not-accepted. Green is for now and Join */
   :root{--work:#2f6fdc;--personal:#d4731f}
   :root[data-scheme=dark]{--work:#6f9cf2;--personal:#f0a058}
+  /* the sides' safe areas are the kit's body padding (iPhone Duo's strip down the right edge,
+     a phone on its side): nothing in the page adds them again */
   body{timeline-scope:--days;min-height:100vh;min-height:100dvh;padding-bottom:var(--safe-b)}
   @media (hover:hover){a:hover{text-decoration:underline}}
 
   /* the sticky bar: the day, Today, refetch, and the week strip */
-  header{position:sticky;top:0;z-index:5;display:block;padding:calc(.5rem + env(safe-area-inset-top,0px)) calc(.8rem + var(--safe-r)) .35rem calc(.8rem + var(--safe-l))}
+  header{position:sticky;top:0;z-index:5;display:block;padding:calc(.5rem + env(safe-area-inset-top,0px)) .8rem .35rem}
   header .row{display:flex;align-items:center;gap:.5rem;max-width:760px;margin:0 auto;padding:0 .2rem}
   header .title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
   header .title b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -94,9 +96,9 @@
     overscroll-behavior-x:contain;scrollbar-width:none}
   .days::-webkit-scrollbar{display:none}
   .pane{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-  main{max-width:760px;margin:0 auto;padding:0 var(--safe-r) 1.5rem var(--safe-l)}
+  main{max-width:760px;margin:0 auto;padding:0 0 1.5rem}
 
-  .toast{position:fixed;z-index:20;left:50%;bottom:calc(var(--safe-b) + 14px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  .toast{position:fixed;z-index:20;left:calc(50% + (var(--safe-l) - var(--safe-r)) / 2);bottom:calc(var(--safe-b) + 14px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
     max-width:calc(100% - 2rem);padding:.45rem .9rem;border-radius:999px;background:var(--fg);color:var(--bg);font-size:12.5px;
     box-shadow:0 4px 14px rgba(0,0,0,.2);transition:opacity .18s,transform .18s}
   .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -202,7 +204,7 @@
   .cal{display:contents}
   .wide .strip{display:none}
   .wide header{padding:calc(.5rem + env(safe-area-inset-top,0px)) 0 0}
-  .wide header .row{max-width:none;padding:0 calc(1rem + var(--safe-r)) .5rem calc(1rem + var(--safe-l))}
+  .wide header .row{max-width:none;padding:0 1rem .5rem}
   .wide header .title{flex:none}
   .wide header .title small{white-space:nowrap}
   .wide .dayarrow{display:grid;font-size:17px;line-height:1}
@@ -218,7 +220,7 @@
   @media (max-width:760px){.nowchip .w{display:none}}
   /* each pane's head and all-day events, over its column: as many as the panes, moved with them
      by the days' scroll (as the pill is; app.js pillFollow where there's no scroll timeline) */
-  .wide .heads{display:block;overflow:hidden;margin:0 var(--safe-r) 0 calc(56px + var(--safe-l));border-top:1px solid var(--line)}
+  .wide .heads{display:block;overflow:hidden;margin:0 0 0 56px;border-top:1px solid var(--line)}
   .heads-in{display:grid;grid-template-columns:repeat(var(--panes),minmax(0,1fr));width:calc(100% * var(--panes) / var(--n));
     animation:heads-go linear both;animation-timeline:--days}
   @keyframes heads-go{from{transform:translateX(0)}to{transform:translateX(calc(-100% * var(--slide)))}}
@@ -236,7 +238,7 @@
   .ad .chip{min-height:26px;padding:.2rem .55rem;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px}
   @media (hover:hover){.hd:hover{background:var(--chip)}}
   /* the gutter and the columns */
-  .wide .cal{display:flex;align-items:flex-start;padding:0 var(--safe-r) 0 var(--safe-l)}
+  .wide .cal{display:flex;align-items:flex-start}
   .wide .gutter{display:block;flex:0 0 56px;position:relative}
   .wide .days{flex:1;min-width:0}
   .wide .pane{flex-basis:calc(100% / var(--n));border-left:1px solid var(--line)}

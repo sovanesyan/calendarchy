@@ -136,6 +136,11 @@ release build. Only the `--allow` Tailscale login (and this machine) gets an ans
   the empty-day line are the phone's only. Turning it, Split View and Stage Manager refit live.
   Checked by pixel-diffing the phone's screens before and after: nothing under the breakpoint
   may change
+- iPhone Duo: shut (about 466 × 678) it's the phone's day; open (626 × 890) two columns, three on
+  its side. Since an iOS beta (2026-12-03) the system's strip down the right edge is the page's
+  right safe area: the kit's `body` padding keeps the page out of the sides' safe areas, so
+  nothing in the page adds `--safe-l`/`--safe-r` again (it did, and left a second strip's width
+  empty beside it), and `fit` counts columns from `pageWidth()`, the window less that padding
 - Event details go through the kit's `Kit.popover(anchor, …)`: a card beside the event with an
   arrow on the iPad, the bottom sheet on the phone. The open one is `S.open` and its block is
   outlined (iPad only)
