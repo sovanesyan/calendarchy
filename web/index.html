@@ -200,9 +200,10 @@
 
   /* iPhone Duo with the strip (the kit's .kit-strip-tools): the header's actions a column at the
      strip's foot, refetch at the top and the day's ‹ › at the bottom, nearest the thumb; Today
-     fits the strip's width */
+     just "T", round like the others (its title still says Today) */
   .kit-strip .kit-strip-tools #refresh{order:-1}
-  .kit-strip .kit-strip-tools .pill{width:100%;padding:0;font-size:12px}
+  .kit-strip .kit-strip-tools .pill{width:44px;height:44px;padding:0;font-size:0}
+  .kit-strip .kit-strip-tools .pill::after{content:"T";font-size:15px}
   .kit-strip .kit-strip-tools .refresh{width:44px;height:44px}
   /* ---- the iPad (html.wide, app.js): the days as --n columns, the hours in a 56 px gutter.
      None of it shows on the phone */
@@ -271,7 +272,7 @@
     <div class="title" id="title"></div>
     <div class="nowchip" id="nowchip" role="button" tabindex="0" hidden></div>
     <div class="kit-strip-tools" id="tools">
-      <button class="pill" id="today" type="button" hidden>Today</button>
+      <button class="pill" id="today" type="button" title="Today" hidden>Today</button>
       <button class="refresh dayarrow" id="prevday" type="button" aria-label="Previous day">‹</button>
       <button class="refresh dayarrow" id="nextday" type="button" aria-label="Next day">›</button>
       <button class="refresh" id="refresh" type="button" aria-label="Refetch from Google and iCloud" title="Refetch from Google and iCloud"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
