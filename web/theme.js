@@ -54,6 +54,10 @@
 //   Kit.zoom(frame, {target, state, max, buttons})   −/+, pinch, double-tap and drag a picture in its
 //                     frame (client side; an iPad's pinch natively, the page never zooms);
 //                     {apply, reset}. Kit.zoomAt, Kit.zoomFit (pure)
+//   Kit.canvas(frame, {target, state, min, max, ignore, box, buttons, onChange})   a whiteboard:
+//                     a world bigger than its frame, dragged and zoomed in it (pinch, ⌃wheel,
+//                     a trackpad; the wheel pans), on a dotted grid that moves with it;
+//                     {apply, set, fit, toWorld, state}. Kit.canvasAt, Kit.canvasFit (pure)
 //   Kit.split(box, {dir, fracs, min, onChange})   panes sharing a box, a handle between
 //                     each two to drag (a double tap: even again); {fracs}. Kit.splitFit,
 //                     Kit.splitDrag (pure)
@@ -1184,6 +1188,149 @@ function splitDrag(fracs, i, d, min) {
   return out
 }
 
+// A whiteboard: a world bigger than its frame (opts.target, the frame's first child by
+// default, transformed), dragged with a finger or the mouse on the background and zoomed
+// about the point (two fingers, ⌃wheel or a trackpad's pinch; the wheel alone pans), with
+// a dotted grid on the frame that moves and scales with it (.kit-canvas). Unlike Kit.zoom
+// it zooms out past 1× (opts.min, .2) and pans past the edges: the world has none.
+// opts.state ({s, x, y}) keeps the view across redraws; opts.max (3); opts.ignore, a
+// selector whose pointerdowns aren't a pan (the cards a page drags itself, "[data-kit-drag]");
+// opts.box(), the world's {x, y, w, h}, for fit(); opts.buttons: −, fit and + in the top
+// right corner (.kit-zoom-btns); opts.onChange(state) after each move. A tap stays a click.
+// Returns {apply, set(v, animate), fit(box?, animate), toWorld(clientX, clientY), state}
+function canvas(frame, opts) {
+  opts = opts || {}
+  var min = opts.min || 0.2, max = opts.max || 3, ignore = opts.ignore || "[data-kit-drag]"
+  var z = opts.state || {}
+  if (!(z.s > 0)) { z.s = 1; z.x = 0; z.y = 0 }
+  frame.classList.add("kit-canvas")
+  var pts = {}, n = 0
+  /** @type {{d: number, mx: number, my: number, z: KitZoom} | null} */
+  var pinch = null
+  /** @type {{x: number, y: number, z: KitZoom, moved: boolean} | null} */
+  var pan = null
+  /** @type {{p: {x: number, y: number}, z: KitZoom} | null} */
+  var gest = null
+  function rect() { return frame.getBoundingClientRect() }
+  function local(e) { var r = rect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+  function apply(animate) {
+    var t = /** @type {HTMLElement | SVGElement | null} */ (opts.target ? frame.querySelector(opts.target) : frame.firstElementChild)
+    var g = 18 * z.s
+    frame.style.backgroundSize = g + "px " + g + "px"
+    frame.style.backgroundPosition = z.x + "px " + z.y + "px"
+    frame.classList.toggle("kit-canvas-far", z.s < 0.45)
+    if (!t) return
+    t.style.transformOrigin = "0 0"
+    t.style.transition = animate ? "transform .25s ease" : ""
+    t.style.transform = "translate(" + z.x + "px," + z.y + "px) scale(" + z.s + ")"
+  }
+  function set(v, animate) {
+    z.s = Math.min(max, Math.max(min, v.s)); z.x = v.x; z.y = v.y
+    apply(animate)
+    if (opts.onChange) opts.onChange(z)
+  }
+  function fit(box, animate) {
+    box = box || (opts.box && opts.box())
+    if (!box) return
+    var r = rect()
+    set(canvasFit(box, r.width, r.height, 24, min, Math.min(max, 1.2)), animate)
+  }
+  function toWorld(cx, cy) { var r = rect(); return { x: (cx - r.left - z.x) / z.s, y: (cy - r.top - z.y) / z.s } }
+  function two() { var a = []; for (var k in pts) a.push(pts[k]); return a }
+  frame.addEventListener("pointerdown", function(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    var el = /** @type {Element | null} */ (e.target)
+    // a card the page drags, a button on the board: theirs, but for a second finger
+    if (n === 0 && el && el.closest && el.closest(ignore + ", .kit-zoom-btns, button, a, input, textarea")) return
+    pts[e.pointerId] = local(e); n++
+    if (n === 2) {
+      var a = two()
+      pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2, z: { s: z.s, x: z.x, y: z.y } }
+      pan = null
+    } else if (n === 1) { pan = { x: pts[e.pointerId].x, y: pts[e.pointerId].y, z: { s: z.s, x: z.x, y: z.y }, moved: false } }
+  })
+  frame.addEventListener("pointermove", function(e) {
+    if (!(e.pointerId in pts)) return
+    var p = pts[e.pointerId] = local(e)
+    if (pinch && n >= 2) {
+      var a = two(), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2
+      var v = canvasAt(pinch.z, pinch.z.s * d / pinch.d, pinch.mx, pinch.my, min, max)
+      set({ s: v.s, x: v.x + mx - pinch.mx, y: v.y + my - pinch.my })
+    } else if (pan) {
+      if (!pan.moved && Math.abs(p.x - pan.x) + Math.abs(p.y - pan.y) > 4) {
+        pan.moved = true
+        frame.classList.add("kit-canvas-panning")
+        try { frame.setPointerCapture(e.pointerId) } catch (x) {}
+      }
+      if (pan.moved) set({ s: z.s, x: pan.z.x + p.x - pan.x, y: pan.z.y + p.y - pan.y })
+    }
+  })
+  function up(e) {
+    if (!(e.pointerId in pts)) return
+    delete pts[e.pointerId]; n--
+    if (n < 2) pinch = null
+    if (n === 1) { for (var k in pts) pan = { x: pts[k].x, y: pts[k].y, z: { s: z.s, x: z.x, y: z.y }, moved: true } }
+    else if (n === 0) {
+      if (pan && pan.moved) dragged = Date.now()
+      pan = null
+      frame.classList.remove("kit-canvas-panning")
+    }
+  }
+  // a drag isn't a click on what it started on
+  var dragged = 0
+  frame.addEventListener("click", function(c) { if (Date.now() - dragged < 250) { c.stopPropagation(); c.preventDefault() } }, true)
+  frame.addEventListener("pointerup", up)
+  frame.addEventListener("pointercancel", up)
+  frame.addEventListener("wheel", function(e) {
+    e.preventDefault()
+    var p = local(e)
+    if (e.ctrlKey || e.metaKey) set(canvasAt(z, z.s * Math.exp(-e.deltaY * 0.01), p.x, p.y, min, max))
+    else set({ s: z.s, x: z.x - e.deltaX, y: z.y - e.deltaY })
+  }, { passive: false })
+  // iOS: two fingers are the board's, never the page's zoom (the pointers above do the work)
+  frame.addEventListener("touchstart", function(e) { if (e.touches.length > 1) e.preventDefault() }, { passive: false })
+  frame.addEventListener("touchmove", function(e) { e.preventDefault() }, { passive: false })
+  frame.addEventListener("gesturestart", function(e) { e.preventDefault(); gest = n >= 2 ? null : { p: local(e), z: { s: z.s, x: z.x, y: z.y } } })
+  frame.addEventListener("gesturechange", function(e) { e.preventDefault(); if (gest && n < 2) set(canvasAt(gest.z, gest.z.s * e.scale, gest.p.x, gest.p.y, min, max)) })
+  frame.addEventListener("gestureend", function(e) { e.preventDefault(); gest = null })
+  if (opts.buttons) {
+    var old = frame.querySelector(":scope > .kit-zoom-btns")
+    if (old) old.remove()
+    var doc = frame.ownerDocument, wrap = doc.createElement("div")
+    wrap.className = "kit-zoom-btns"
+    function btn(text, label, run) {
+      var b = doc.createElement("button")
+      b.type = "button"; b.textContent = text; b.setAttribute("aria-label", label); b.title = label
+      b.addEventListener("click", run)
+      wrap.appendChild(b)
+    }
+    function by(f) { return function() { var r = rect(); set(canvasAt(z, z.s * f, r.width / 2, r.height / 2, min, max), true) } }
+    btn("−", "Zoom out", by(1 / 1.4))
+    btn("⤢", "Fit it all", function() { fit(null, true) })
+    btn("+", "Zoom in", by(1.4))
+    ;["pointerdown", "pointerup", "pointercancel", "touchstart", "touchmove", "touchend", "dblclick", "wheel"].forEach(function(t) { wrap.addEventListener(t, function(e) { e.stopPropagation() }) })
+    frame.appendChild(wrap)
+  }
+  apply()
+  return { apply: function() { apply() }, set: set, fit: fit, toWorld: toWorld, state: z }
+}
+
+// Zoom the view `v` to scale s (min … max) about the point px, py of the frame, which stays where it is (pure)
+function canvasAt(v, s, px, py, min, max) {
+  s = Math.min(max || 3, Math.max(min || 0.2, s))
+  var cx = (px - v.x) / v.s, cy = (py - v.y) / v.s
+  return { s: s, x: px - cx * s, y: py - cy * s }
+}
+
+// The view that shows the world's box {x, y, w, h} whole and centred in a w × h frame, `pad` px
+// clear of its edges, at most `max` (pure)
+function canvasFit(box, w, h, pad, min, max) {
+  pad = pad == null ? 24 : pad
+  var s = Math.min((w - 2 * pad) / Math.max(1, box.w), (h - 2 * pad) / Math.max(1, box.h))
+  s = Math.min(max || 1, Math.max(min || 0.2, s))
+  return { s: s, x: (w - box.w * s) / 2 - box.x * s, y: (h - box.h * s) / 2 - box.y * s }
+}
+
 // A zoom {s, x, y} kept inside a w × h frame (pure): never under 1×, never past an edge
 function zoomFit(v, w, h) {
   var s = Math.max(1, v.s)
@@ -1294,6 +1441,6 @@ root.Kit = {
   offline: offline, fmtSaved: fmtSaved, autoUpdate: autoUpdate, updateNow: updateNow, sheetDrag: sheetDrag, sheetOpen: sheetOpen, pageChanged: pageChanged, push: push, pushButton: pushButton, badge: badge, tick: tick, share: share,
   transition: transition, keyboard: keyboard, swipe: swipe, swipeTravel: swipeTravel, SWIPE_AT: SWIPE_AT,
   fling: fling, flingTilt: flingTilt, FLING_AT: FLING_AT, sheet: sheet, popover: popover, popoverPlace: popoverPlace, choice: choice, autogrow: autogrow,
-  privacy: privacy, lock: lock, standalone: standalone, home: home, places: places, placeOf: placeOf, placeKeys: placeKeys, digit: digit, zoom: zoom, zoomFit: zoomFit, zoomAt: zoomAt, split: split, splitFit: splitFit, splitDrag: splitDrag
+  privacy: privacy, lock: lock, standalone: standalone, home: home, places: places, placeOf: placeOf, placeKeys: placeKeys, digit: digit, zoom: zoom, zoomFit: zoomFit, zoomAt: zoomAt, canvas: canvas, canvasAt: canvasAt, canvasFit: canvasFit, split: split, splitFit: splitFit, splitDrag: splitDrag
 }
 })(typeof window !== "undefined" ? window : this)

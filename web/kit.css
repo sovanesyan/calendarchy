@@ -126,6 +126,15 @@
   .kit-zoom-btns>button:hover:not(:disabled){background:#000d}
   .kit-zoom-btns>button:disabled{opacity:.35;cursor:default}
 
+  /* .kit-canvas (Kit.canvas): a whiteboard, its world moved and zoomed in it, on a dotted grid
+     that goes with it (theme.js sets the grid's size and place) */
+  .kit-canvas{position:relative;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    --kit-canvas-dot:color-mix(in srgb,var(--fg,#888) 16%,transparent);
+    background-color:var(--bg);background-image:radial-gradient(circle,var(--kit-canvas-dot) 1.1px,transparent 1.4px);background-size:18px 18px}
+  .kit-canvas.kit-canvas-far{background-image:none}
+  .kit-canvas.kit-canvas-panning{cursor:grabbing}
+  .kit-canvas>.kit-zoom-btns{position:absolute}
+
   /* .kit-split (Kit.split): panes sharing a box, a .kit-split-h handle between each two */
   .kit-split{display:flex}
   .kit-split-row{flex-direction:row} .kit-split-col{flex-direction:column}

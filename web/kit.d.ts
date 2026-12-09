@@ -99,13 +99,19 @@ interface KitApi {
   zoom(frame: HTMLElement, opts?: { target?: string; state?: Partial<KitZoom>; max?: number; buttons?: boolean }): { apply(): void; reset(): void }
   zoomFit(v: KitZoom, w: number, h: number): KitZoom
   zoomAt(v: KitZoom, s: number, px: number, py: number, w: number, h: number, max?: number): KitZoom
+  canvas(frame: HTMLElement, opts?: { target?: string; state?: Partial<KitZoom>; min?: number; max?: number; ignore?: string; box?(): KitBox | null; buttons?: boolean; onChange?(v: KitZoom): void }): { apply(): void; set(v: KitZoom, animate?: boolean): void; fit(box?: KitBox | null, animate?: boolean): void; toWorld(cx: number, cy: number): { x: number; y: number }; state: KitZoom }
+  canvasAt(v: KitZoom, s: number, px: number, py: number, min?: number, max?: number): KitZoom
+  canvasFit(box: KitBox, w: number, h: number, pad?: number, min?: number, max?: number): KitZoom
   split(box: HTMLElement, opts?: { dir?: "row" | "col"; fracs?: number[] | null; min?: number; onChange?(fracs: number[]): void }): { fracs(): number[] }
   splitFit(fracs: number[] | null | undefined, n: number, min?: number): number[]
   splitDrag(fracs: number[], i: number, d: number, min?: number): number[]
 }
 
-/** A picture's zoom in its frame (Kit.zoom): the scale, and where its top left is */
+/** A picture's zoom in its frame (Kit.zoom), or a whiteboard's view (Kit.canvas): the scale, and where its top left is */
 interface KitZoom { s: number; x: number; y: number }
+
+/** A part of a whiteboard's world (Kit.canvas) */
+interface KitBox { x: number; y: number; w: number; h: number }
 
 /** One of the home app's places (Kit.home()): its key, its label, its link, the other paths that are it, and its icon (SVG path data, 24 × 24) */
 interface KitPlaceLink { key: string; label: string; href: string; also: string[]; icon: string[] }
