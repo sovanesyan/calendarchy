@@ -87,8 +87,7 @@ UI ← EventCache.get(date) ←────────────────�
 ## Phone page
 
 `calendarchy serve` (`src/serve.rs`, page in `web/`) is the calendar on the iPhone: a
-home-screen web app at https://omarchy.tail00a1a0.ts.net:8795 (tailnet only; `tailscale serve
---bg --https=8795 http://127.0.0.1:8795`). `systemd/calendarchy-web.service` runs it, installed
+home-screen web app at https://calendar.tail00a1a0.ts.net (tailnet only; tsgate's `calendar` app). `systemd/calendarchy-web.service` runs it, installed
 as a symlink in `~/.config/systemd/user/`; `systemctl --user restart calendarchy-web` after a
 release build. Only the `--allow` Tailscale login (and this machine) gets an answer.
 
